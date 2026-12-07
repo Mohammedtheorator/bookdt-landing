@@ -9,7 +9,10 @@ The only wiring differences from the in-app version:
 
 - Privacy links point to `https://privacy.bookdt.app` (absolute — must match the OAuth
   consent screen's privacy policy URL exactly).
-- The "Get started" / "Start for free" CTAs point to `https://app.bookdt.app/login`.
+- The "Join beta" (nav) and "Join the iPhone beta" CTAs point to the TestFlight public link
+  (`https://testflight.apple.com/join/YnhysXkk`). One smaller link under the hero buttons,
+  "Already using bookdt on the web? Sign in", points to `https://app.bookdt.app/login` for v1
+  users. Visitors not on an iPhone are pointed to `support@bookdt.app` (subject "Android beta").
 
 ## Local dev
 
