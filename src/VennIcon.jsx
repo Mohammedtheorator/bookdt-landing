@@ -37,16 +37,16 @@ export default function VennIcon({ size = 32 }) {
             <circle cx="70" cy="120" r="56" fill="#6B3FA0" />
             <circle cx="130" cy="120" r="56" fill="#FFD23F" />
 
-            {/* Coral + Plum overlap (berry) — clip top circle, draw bl circle */}
+            {/* Coral + Plum overlap (berry): clip top circle, draw bl circle */}
             <circle cx="70" cy="120" r="56" fill="#C44B7D" clipPath="url(#vi-clip-top-bl)" />
 
-            {/* Coral + Butter overlap (tangerine) — clip top circle, draw br circle */}
+            {/* Coral + Butter overlap (tangerine): clip top circle, draw br circle */}
             <circle cx="130" cy="120" r="56" fill="#FF9D3A" clipPath="url(#vi-clip-top-br)" />
 
-            {/* Plum + Butter overlap (olive) — clip bl circle, draw br circle */}
+            {/* Plum + Butter overlap (olive): clip bl circle, draw br circle */}
             <circle cx="130" cy="120" r="56" fill="#7BA05B" clipPath="url(#vi-clip-bl-br)" />
 
-            {/* Triple overlap (terracotta) — clip to top+bl, draw br circle */}
+            {/* Triple overlap (terracotta): clip to top+bl, draw br circle */}
             <g clipPath="url(#vi-clip-tri-a)">
                 <circle cx="130" cy="120" r="56" fill="#B96A4A" clipPath="url(#vi-clip-tri-b)" />
             </g>
