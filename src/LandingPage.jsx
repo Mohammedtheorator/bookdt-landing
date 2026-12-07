@@ -7,8 +7,12 @@ const BUTTER = '#FFD23F';
 const INK = '#0F1020';
 const CREAM = '#FAF8F5';
 
-// App sign-in / sign-up entry point (the Base44 app lives on this subdomain).
-const APP_URL = 'https://app.bookdt.app/login';
+// New visitors join the iPhone beta (TestFlight public link).
+const BETA_URL = 'https://testflight.apple.com/join/YnhysXkk';
+// Sign-in for people already using the v1 web app.
+const WEB_SIGN_IN_URL = 'https://app.bookdt.app/login';
+// Visitors who aren't on an iPhone get in touch here.
+const ANDROID_MAILTO = 'mailto:support@bookdt.app?subject=Android%20beta';
 // Standalone public privacy policy (GitHub Pages) — must match the OAuth consent screen.
 const PRIVACY_URL = 'https://privacy.bookdt.app';
 
@@ -282,6 +286,25 @@ function FadeSection({ children, style = {} }) {
 
 // VennIcon is imported from ./VennIcon
 
+// ── Beta note (under the beta buttons) ──────────────────────────────────────
+const NOTE_LINK_STYLE = { color: 'rgba(255,255,255,0.75)', textDecoration: 'underline', textUnderlineOffset: 3 };
+
+function BetaNote({ showSignIn = false, style = {} }) {
+    return (
+        <div style={{ fontFamily: 'DM Sans, sans-serif', color: '#9ca3af', fontSize: 14, lineHeight: 1.6, ...style }}>
+            <p style={{ margin: 0 }}>Free beta for iPhone. Android coming soon.</p>
+            <p style={{ margin: 0 }}>
+                Not on an iPhone? Email us at <a href={ANDROID_MAILTO} style={NOTE_LINK_STYLE}>support@bookdt.app</a>
+            </p>
+            {showSignIn && (
+                <p style={{ margin: '12px 0 0' }}>
+                    <a href={WEB_SIGN_IN_URL} style={NOTE_LINK_STYLE}>Already using bookdt on the web? Sign in</a>
+                </p>
+            )}
+        </div>
+    );
+}
+
 function NavLogo() {
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -323,11 +346,11 @@ function Nav() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
                 <a href="#features" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Features</a>
                 <a href={PRIVACY_URL} style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Privacy</a>
-                <a href={APP_URL} style={{
+                <a href={BETA_URL} style={{
                     background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif',
                     fontSize: 14, fontWeight: 600, padding: '8px 18px', borderRadius: 100,
                     textDecoration: 'none', transition: 'opacity 0.2s',
-                }}>Get started</a>
+                }}>Join beta</a>
             </div>
         </nav>
     );
@@ -358,14 +381,15 @@ export default function LandingPage() {
                 <p style={{ fontFamily: 'DM Sans, sans-serif', color: '#9ca3af', fontSize: 'clamp(16px, 2vw, 20px)', maxWidth: 520, margin: '0 auto 40px', lineHeight: 1.6 }}>
                     Bookdt is a calendar for your groupchat. Easily find time and make plans in a few taps.
                 </p>
-                <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 64 }}>
-                    <a href={APP_URL} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none' }}>
-                        Start for free
+                <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 20 }}>
+                    <a href={BETA_URL} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none' }}>
+                        Join the iPhone beta
                     </a>
                     <a href="#how-it-works" style={{ background: 'transparent', color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 600, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none', border: '1.5px solid rgba(255,255,255,0.25)' }}>
                         How it works
                     </a>
                 </div>
+                <BetaNote showSignIn style={{ marginBottom: 64 }} />
 
                 {/* Comparison cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, maxWidth: 860, width: '100%', textAlign: 'left', alignItems: 'start' }}>
@@ -457,9 +481,10 @@ export default function LandingPage() {
                 <FadeSection>
                     <h2 style={{ fontFamily: 'Fraunces, serif', fontWeight: 900, fontSize: 'clamp(28px, 4vw, 48px)', color: 'white', marginBottom: 16 }}>Stop planning. Start doing.</h2>
                     <p style={{ color: '#9ca3af', fontSize: 18, maxWidth: 460, margin: '0 auto 36px', lineHeight: 1.6 }}>The next hangout is one tap away. Your friends are waiting.</p>
-                    <a href={APP_URL} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 17, padding: '16px 40px', borderRadius: 100, textDecoration: 'none', display: 'inline-block' }}>
-                        Get started — it's free
+                    <a href={BETA_URL} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 17, padding: '16px 40px', borderRadius: 100, textDecoration: 'none', display: 'inline-block' }}>
+                        Join the iPhone beta
                     </a>
+                    <BetaNote style={{ marginTop: 20 }} />
                 </FadeSection>
             </section>
 
