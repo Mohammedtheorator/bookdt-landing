@@ -9,8 +9,6 @@ const CREAM = '#FAF8F5';
 
 // New visitors join the iPhone beta (TestFlight public link).
 const BETA_URL = 'https://testflight.apple.com/join/YnhysXkk';
-// Sign-in for people already using the v1 web app.
-const WEB_SIGN_IN_URL = 'https://app.bookdt.app/login';
 // Visitors who aren't on an iPhone get in touch here.
 const ANDROID_MAILTO = 'mailto:support@bookdt.app?subject=Android%20beta';
 // Standalone public privacy policy (GitHub Pages). It must match the OAuth consent screen.
@@ -443,7 +441,7 @@ const FEATURE_CARDS = [
     { icon: <IconCalendarSync />, title: 'Calendar sync', desc: "Connect Google Calendar and Bookdt knows when you're free. Always current, zero manual work." },
     { icon: <IconClockCheck />, title: 'Find time', desc: "Bookdt layers your calendars and shows the times that work for everyone. No back-and-forth." },
     { icon: <IconGlobe />, title: 'Timezone-aware', desc: "Friends in different cities? Everyone sees availability in their own local time. No mental math." },
-    { icon: <IconBolt />, title: 'One-tap booking', desc: "Pick a time. Name the plan. It's on everyone's calendar. That's the whole process." },
+    { icon: <IconBolt />, title: 'One-tap booking', desc: "Pick a time and name the plan. When friends accept, it goes on your Google Calendar, and each of them gets an invite from Google." },
     { icon: <IconChatSparkle />, title: 'Plans in your chats', desc: "Message a friend or a group, then find a time right from the chat. The plan shows up there for everyone to answer." },
 ];
 
@@ -480,18 +478,13 @@ function FadeSection({ children, style = {} }) {
 // ── Beta note (under the beta buttons) ──────────────────────────────────────
 const NOTE_LINK_STYLE = { color: 'rgba(255,255,255,0.75)', textDecoration: 'underline', textUnderlineOffset: 3 };
 
-function BetaNote({ showSignIn = false, style = {} }) {
+function BetaNote({ style = {} }) {
     return (
         <div style={{ fontFamily: 'DM Sans, sans-serif', color: '#9ca3af', fontSize: 14, lineHeight: 1.6, ...style }}>
             <p style={{ margin: 0 }}>Free beta for iPhone. Android coming soon.</p>
             <p style={{ margin: 0 }}>
                 Not on an iPhone? Email us at <a href={ANDROID_MAILTO} style={NOTE_LINK_STYLE}>support@bookdt.app</a>
             </p>
-            {showSignIn && (
-                <p style={{ margin: '12px 0 0' }}>
-                    <a href={WEB_SIGN_IN_URL} style={NOTE_LINK_STYLE}>Already using bookdt on the web? Sign in</a>
-                </p>
-            )}
         </div>
     );
 }
@@ -581,7 +574,7 @@ export default function LandingPage() {
                         How it works
                     </a>
                 </div>
-                <BetaNote showSignIn style={{ marginBottom: 64 }} />
+                <BetaNote style={{ marginBottom: 64 }} />
 
                 {/* Comparison cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, maxWidth: 860, width: '100%', textAlign: 'left', alignItems: 'start' }}>
