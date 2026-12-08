@@ -24,7 +24,12 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run check
       - run: npm run build
+      - run: npm run check:dist
+      # v3 keeps dotfiles, so dist/.well-known/apple-app-site-association
+      # deploys. v4 drops them, and v5 needs include-hidden-files: true. After
+      # any change here, check https://bookdt.app/.well-known/apple-app-site-association.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
