@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- The link preview image for invite links (public/invite-card.png, 1200x630).
+     Rebuild it with scripts/make-invite-card.sh after any change here. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #FAF8F5; color: #0F1020; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; }
+  .wrap { display: flex; align-items: center; gap: 72px; padding: 0 96px; }
+  h1 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 92px; line-height: 1.02; margin: 0 0 24px; }
+  p { font-size: 38px; margin: 0; color: #0F1020; }
+  .word { font-family: 'Fraunces', serif; font-weight: 700; font-size: 40px; color: #6B3FA0; margin-top: 36px; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: linear-gradient(90deg, #FF6B5B 0 33.4%, #6B3FA0 33.4% 66.7%, #FFD23F 66.7%); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <svg width="340" height="340" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <clipPath id="c-top"><circle cx="100" cy="68" r="56" /></clipPath>
+        <clipPath id="c-bl"><circle cx="70" cy="120" r="56" /></clipPath>
+      </defs>
+      <circle cx="100" cy="68" r="56" fill="#FF6B5B" />
+      <circle cx="70" cy="120" r="56" fill="#6B3FA0" />
+      <circle cx="130" cy="120" r="56" fill="#FFD23F" />
+      <circle cx="70" cy="120" r="56" fill="#C44B7D" clip-path="url(#c-top)" />
+      <circle cx="130" cy="120" r="56" fill="#FF9D3A" clip-path="url(#c-top)" />
+      <circle cx="130" cy="120" r="56" fill="#7BA05B" clip-path="url(#c-bl)" />
+      <g clip-path="url(#c-top)"><circle cx="130" cy="120" r="56" fill="#B96A4A" clip-path="url(#c-bl)" /></g>
+      <text x="100" y="110" text-anchor="middle" dominant-baseline="middle" font-size="38" font-weight="700" fill="#FFFFFF" font-family="DM Sans, sans-serif">10</text>
+    </svg>
+    <div>
+      <h1>Join me on bookdt</h1>
+      <p>Find time with your friends and make plans in a few taps.</p>
+      <div class="word">bookdt.app</div>
+    </div>
+  </div>
+  <div class="bar"></div>
+</body>
+</html>

@@ -8,8 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "node scripts/check-aasa.mjs",
-    "check:dist": "node scripts/check-aasa.mjs --dist"
+    "check": "node scripts/check-aasa.mjs && node scripts/check-invite.mjs",
+    "check:dist": "node scripts/check-aasa.mjs --dist && node scripts/check-invite.mjs --dist",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "react": "^18.3.1",

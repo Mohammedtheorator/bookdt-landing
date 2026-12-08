@@ -19,7 +19,8 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # outputs static site to ./dist
 npm run preview  # serve the built ./dist locally
-npm run check    # the apple-app-site-association file (check:dist after a build)
+npm test         # the invite page's logic
+npm run check    # the apple-app-site-association file and the invite page (check:dist after a build)
 ```
 
 ## Invite links open the iPhone app
@@ -37,6 +38,32 @@ GitHub Pages serves it as `application/octet-stream`, which Apple's current docs
 - Since iOS 14, iPhones read the file from Apple's CDN, not from this site. Apple fetches it
   within a day of a change, and phones check about once a week. What Apple holds:
   `curl https://app-site-association.cdn-apple.com/a/v1/bookdt.app`
+
+## The invite page
+
+`https://bookdt.app/invite?code=CODE` is `invite.html`, a second page in the Vite build. GitHub Pages
+serves `/invite` from `dist/invite.html` with a 200 and no redirect (a folder, `invite/index.html`,
+would answer with a 301). On an iPhone with bookdt installed, iOS opens the app before this page
+loads, so the page is for people who don't have the app yet.
+
+- It asks the bookdt database who the link is from (`invite_preview`, in bookdt-app's migration 0042)
+  and shows the inviter's handle only. A dead, reset or group code, a suspended inviter, and an
+  unknown code all read "This link doesn't work anymore". If the database can't be reached, the page
+  still works and says "A friend".
+- Join the iPhone beta (TestFlight), "After you install, come back and tap this link again", Copy
+  link (for the paste field in the app's first sign-up step), "Already have bookdt? Open it"
+  (`bookdt://invite?code=CODE`) on an iPhone, and "Android coming soon" with `support@bookdt.app`.
+- The link preview (Messages, WhatsApp) is the same for every link, never the inviter's handle:
+  `public/invite-card.png` (1200x630), made from `scripts/invite-card.html` by
+  `scripts/make-invite-card.sh`.
+- The code in the address never leaves the page: `referrer` is `no-referrer` and `robots` is `noindex`.
+- `src/invite/config.js` holds the project URL and its publishable key. Both are public by design
+  (the key ships in the app and reaches only what the database grants to signed-out callers). A
+  build can point elsewhere with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. If the
+  publishable key is ever rotated, update it here too.
+- `npm test` runs `test/invite.test.js` (the page's words and choices, in `src/invite/invite.js`).
+  `npm run check` and `npm run check:dist` run `scripts/check-invite.mjs` (the head tags, the
+  preview image, the copy rules, and no secret key) beside the apple-app-site-association check.
 
 ## Deploy (GitHub Pages)
 
