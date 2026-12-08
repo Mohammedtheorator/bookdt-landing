@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["7MAK8NC47Z.app.bookdt"],
+        "components": [
+          {
+            "/": "/invite",
+            "?": { "code": "?*" },
+            "comment": "A friend's invite link, https://bookdt.app/invite?code=CODE"
+          }
+        ]
+      }
+    ]
+  }
+}

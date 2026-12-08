@@ -19,7 +19,24 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # outputs static site to ./dist
 npm run preview  # serve the built ./dist locally
+npm run check    # the apple-app-site-association file (check:dist after a build)
 ```
+
+## Invite links open the iPhone app
+
+`public/.well-known/apple-app-site-association` tells iOS that `https://bookdt.app/invite?code=CODE`
+opens the bookdt app (`7MAK8NC47Z.app.bookdt`) when it is installed. Every other URL on the
+site stays on the web. Apple's rules: no file extension, served over https with no redirect.
+GitHub Pages serves it as `application/octet-stream`, which Apple's current docs don't object to.
+
+- `scripts/check-aasa.mjs` checks the file: valid JSON, the one app ID, and which URLs open the
+  app and which don't. The Check workflow runs it on every pull request, and the deploy runs it
+  on `public/` and on `dist/` before uploading.
+- The deploy uses `actions/upload-pages-artifact@v3`, which keeps dotfiles. v4 drops them; v5
+  needs `include-hidden-files: true`.
+- Since iOS 14, iPhones read the file from Apple's CDN, not from this site. Apple fetches it
+  within a day of a change, and phones check about once a week. What Apple holds:
+  `curl https://app-site-association.cdn-apple.com/a/v1/bookdt.app`
 
 ## Deploy (GitHub Pages)
 
