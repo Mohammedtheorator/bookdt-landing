@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The code in this page's address never leaves it: no referrer to the
+         font host or TestFlight, and no search engine indexing. -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>You're invited to bookdt</title>
+    <meta name="description" content="Join me on bookdt. It finds the times we're both free, so we can make plans in a few taps." />
+
+    <!-- Link previews (Messages, WhatsApp). Static on purpose: the same for
+         every link, never the inviter's handle. -->
+    <meta property="og:site_name" content="bookdt" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bookdt.app/invite" />
+    <meta property="og:title" content="Join me on bookdt" />
+    <meta property="og:description" content="It finds the times we're both free, so we can make plans in a few taps." />
+    <meta property="og:image" content="https://bookdt.app/invite-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The bookdt logo: three overlapping circles in coral, plum and butter." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* Brand: Cream background, Ink text, Coral fill with Ink text for the
+         main button (6.7:1), Plum accents on Cream. Body text 16px or more. */
+      :root {
+        --coral: #FF6B5B;
+        --plum: #6B3FA0;
+        --ink: #0F1020;
+        --cream: #FAF8F5;
+        --muted: #4B4D5C;
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--cream);
+        color: var(--ink);
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: 1rem;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .page {
+        box-sizing: border-box;
+        min-height: 100vh;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 32px 24px 48px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        text-decoration: none;
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        min-height: 44px;
+        align-self: flex-start;
+      }
+      main { margin-top: 40px; }
+      .title {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 700;
+        font-size: 2rem;
+        line-height: 1.15;
+        margin: 0 0 16px;
+        overflow-wrap: anywhere;
+      }
+      .title.quiet { color: var(--muted); font-size: 1.5rem; }
+      .body { font-size: 1.125rem; margin: 0 0 28px; }
+      .block { margin: 0 0 20px; }
+      .lead { font-size: 1rem; margin: 12px 0 0; }
+      .desktop { font-size: 1rem; }
+      .small { font-size: 1rem; color: var(--muted); }
+      .note { font-size: 1rem; margin: 8px 0 0; min-height: 1.5em; }
+      .button {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 20px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 1.0625rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .primary { background: var(--coral); color: var(--ink); border: 0; }
+      .secondary { background: #FFFFFF; color: var(--ink); border: 2px solid var(--ink); }
+      .button:focus-visible, .textlink:focus-visible, .brand:focus-visible {
+        outline: 3px solid var(--plum);
+        outline-offset: 3px;
+      }
+      .textlink {
+        color: var(--plum);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      .link {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        font: inherit;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        background: #FFFFFF;
+        color: var(--ink);
+      }
+      footer { margin-top: auto; padding-top: 32px; font-size: 0.875rem; color: var(--muted); }
+      footer a { color: var(--muted); }
+      @media (min-width: 768px) {
+        .page { padding-top: 64px; max-width: 560px; }
+        main { margin-top: 64px; }
+        .title { font-size: 2.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a class="brand" href="/" aria-label="bookdt home">
+        <!-- The logo: each overlap filled with its blend color through clip-paths. -->
+        <svg width="40" height="40" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="c-top"><circle cx="100" cy="68" r="56" /></clipPath>
+            <clipPath id="c-bl"><circle cx="70" cy="120" r="56" /></clipPath>
+          </defs>
+          <circle cx="100" cy="68" r="56" fill="#FF6B5B" />
+          <circle cx="70" cy="120" r="56" fill="#6B3FA0" />
+          <circle cx="130" cy="120" r="56" fill="#FFD23F" />
+          <circle cx="70" cy="120" r="56" fill="#C44B7D" clip-path="url(#c-top)" />
+          <circle cx="130" cy="120" r="56" fill="#FF9D3A" clip-path="url(#c-top)" />
+          <circle cx="130" cy="120" r="56" fill="#7BA05B" clip-path="url(#c-bl)" />
+          <g clip-path="url(#c-top)"><circle cx="130" cy="120" r="56" fill="#B96A4A" clip-path="url(#c-bl)" /></g>
+          <text x="100" y="110" text-anchor="middle" dominant-baseline="middle" font-size="38" font-weight="700" fill="#FFFFFF" font-family="DM Sans, sans-serif">10</text>
+        </svg>
+        <span>bookdt</span>
+      </a>
+      <main id="invite" aria-live="polite">
+        <noscript>
+          <h1 class="title">A friend wants to make plans with you</h1>
+          <p class="body">Get bookdt on your iPhone, then come back and tap this link again.</p>
+          <p class="block"><a class="button primary" href="https://testflight.apple.com/join/YnhysXkk">Join the iPhone beta</a></p>
+        </noscript>
+      </main>
+      <footer>
+        <a href="https://privacy.bookdt.app">Privacy</a> · <a href="mailto:support@bookdt.app">support@bookdt.app</a>
+      </footer>
+    </div>
+    <script type="module" src="/src/invite/main.js"></script>
+  </body>
+</html>

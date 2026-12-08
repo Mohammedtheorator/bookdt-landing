@@ -1,8 +1,8 @@
 name: Check
 
-# On every pull request: the site builds, and the apple-app-site-association
-# file (invite links open the iPhone app) is valid in the source and in the
-# built site that would deploy.
+# On every pull request: the invite page's tests pass, the site builds, and
+# the apple-app-site-association file and the invite page (invite links) are
+# valid in the source and in the built site that would deploy.
 on:
   pull_request:
     branches: [main]
@@ -24,6 +24,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run check
       - run: npm run build
       - run: npm run check:dist
