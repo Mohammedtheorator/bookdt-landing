@@ -1,7 +1,7 @@
 // Draws the invite page (invite.html). The words and the choices live in
 // invite.js; this file only turns them into elements. Text always goes in as
 // text (textContent), never as HTML.
-import { codeFromSearch, fetchInviter, platformFrom, pageFor } from './invite.js';
+import { codeFromSearch, fetchInviter, joinBeta, platformFrom, pageFor } from './invite.js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
 
 const root = document.getElementById('invite');
@@ -39,7 +39,43 @@ function copyBlock(copy) {
             }
         },
     }, copy.label);
-    return el('div', { class: 'block' }, button, note);
+    return [button, note];
+}
+
+// Join the iPhone beta, as step 2: it copies the link first (joinBeta), then
+// opens TestFlight. The href stays, so the link works without the script.
+function joinBlock(page) {
+    const note = el('p', { class: 'note', role: 'status', 'aria-live': 'polite' });
+    const link = el('a', {
+        class: 'button primary',
+        href: page.beta.href,
+        onclick: (event) => {
+            event.preventDefault();
+            joinBeta({
+                url: page.copy.url,
+                betaUrl: page.beta.href,
+                clipboard: window.navigator.clipboard,
+                navigate: (url) => window.location.assign(url),
+                onCopied: () => { note.textContent = 'Link copied'; },
+                wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+            });
+        },
+    }, page.beta.label);
+    return [link, note];
+}
+
+function steps(page) {
+    const body = (step) => {
+        switch (step.action) {
+            case 'copy': return [el('p', { class: 'steptext' }, step.text), ...copyBlock(page.copy)];
+            case 'beta': return joinBlock(page);
+            default: return [el('p', { class: 'steptext' }, step.text)];
+        }
+    };
+    return el('ol', { class: 'steps', role: 'list' },
+        ...page.steps.map((step, i) => el('li', { class: 'step' },
+            el('span', { class: 'num' }, String(i + 1)),
+            el('div', { class: 'stepbody' }, ...body(step)))));
 }
 
 function block(page, name) {
@@ -48,8 +84,10 @@ function block(page, name) {
             return el('div', { class: 'block' },
                 el('a', { class: 'button primary', href: page.beta.href }, page.beta.label),
                 page.comeBack && el('p', { class: 'lead' }, page.comeBack));
-        case 'copy':
-            return page.copy && copyBlock(page.copy);
+        case 'steps':
+            return page.steps && steps(page);
+        case 'comeBack':
+            return page.comeBack && el('p', { class: 'block small' }, page.comeBack);
         case 'openApp':
             return page.openApp && el('div', { class: 'block' },
                 el('a', { class: 'textlink', href: page.openApp.href }, page.openApp.label));

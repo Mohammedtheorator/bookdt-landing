@@ -10,6 +10,7 @@ import {
     platformFrom,
     pageFor,
     openAppUrl,
+    joinBeta,
     BETA_URL,
     SUPPORT_EMAIL,
 } from '../src/invite/invite.js';
@@ -143,7 +144,7 @@ test('a live link offers the beta, the come back line, and the support address',
     const page = pageFor({ status: 'live', handle: 'mohammed' }, 'iphone', CODE);
     assert.deepEqual(page.beta, { label: 'Join the iPhone beta', href: BETA_URL });
     assert.equal(BETA_URL, 'https://testflight.apple.com/join/YnhysXkk');
-    assert.equal(page.comeBack, 'After you install, come back and tap this link again.');
+    assert.equal(page.comeBack, 'After you install, you can also come back and tap this link again.');
     assert.match(page.android.text, /Android/);
     assert.match(page.android.text, /coming soon/);
     assert.equal(page.android.email, SUPPORT_EMAIL);
@@ -166,7 +167,7 @@ test('on Android the coming soon line comes first and there is no Open it', () =
     assert.equal(page.order[0], 'android');
     assert.equal(page.openApp, null);
     const iphone = pageFor({ status: 'live', handle: 'mohammed' }, 'iphone', CODE);
-    assert.equal(iphone.order[0], 'beta');
+    assert.equal(iphone.order[0], 'steps');
     assert.ok(!iphone.order.includes('desktop'));
 });
 
@@ -207,8 +208,90 @@ test('when the server cannot be reached the page still works, naming nobody', ()
     assert.equal(page.handle, null);
     assert.match(page.title, /^A friend /);
     assert.equal(page.beta.href, BETA_URL);
-    assert.equal(page.comeBack, 'After you install, come back and tap this link again.');
+    assert.equal(page.comeBack, 'After you install, you can also come back and tap this link again.');
     assert.equal(page.copy.url, 'https://bookdt.app/invite?code=' + CODE);
+});
+
+// ── The steps: copy, join the beta, paste in the app ───────────────────────
+
+test('a live link starts with three numbered steps: copy, join the beta, then paste in the app', () => {
+    for (const result of [{ status: 'live', handle: 'mohammed' }, { status: 'unknown' }]) {
+        const page = pageFor(result, 'iphone', CODE);
+        assert.deepEqual(page.steps.map((s) => s.action), ['copy', 'beta', 'paste']);
+        assert.equal(page.steps[0].text, 'Copy your invite');
+        assert.equal(page.copy.label, 'Copy link');
+        assert.equal(page.beta.label, 'Join the iPhone beta');
+        // The steps come first, the come back line after them, smaller.
+        assert.deepEqual(page.order.slice(0, 2), ['steps', 'comeBack']);
+        assert.ok(!page.order.includes('beta') && !page.order.includes('copy'), 'no second Join or Copy below');
+    }
+});
+
+test('the paste step uses the app\'s own words for its paste button', () => {
+    // bookdt-app src/components/invite-paste.tsx: "Got an invite link? Paste it",
+    // on the first setup step after sign-in.
+    const page = pageFor({ status: 'live', handle: 'mohammed' }, 'iphone', CODE);
+    assert.equal(page.steps[2].text, 'Open bookdt, sign in, and tap \u201cGot an invite link? Paste it\u201d');
+});
+
+test('on a computer the steps come first and the phone line stays; on Android its line still leads', () => {
+    const other = pageFor({ status: 'live', handle: 'mohammed' }, 'other', CODE);
+    assert.deepEqual(other.order, ['steps', 'comeBack', 'desktop', 'android']);
+    const android = pageFor({ status: 'live', handle: 'mohammed' }, 'android', CODE);
+    assert.deepEqual(android.order, ['android', 'steps', 'comeBack']);
+});
+
+test('a dead link has no steps: only the beta, as before', () => {
+    const page = pageFor({ status: 'dead' }, 'iphone', CODE);
+    assert.equal(page.steps, null);
+    assert.deepEqual(page.order, ['beta', 'android']);
+});
+
+// joinBeta with a clipboard and a clock that record what happened, in order.
+function joinWorld({ write } = {}) {
+    const events = [];
+    return {
+        events,
+        clipboard: write === null ? undefined : { writeText: async (text) => { events.push(`copy ${text}`); if (write) await write(); } },
+        navigate: (url) => events.push(`open ${url}`),
+        onCopied: () => events.push('copied'),
+        wait: async (ms) => events.push(`wait ${ms}`),
+    };
+}
+const LINK = 'https://bookdt.app/invite?code=' + 'a1b2c3d4e5f6';
+
+test('Join the iPhone beta copies the link first, says so, then opens TestFlight', async () => {
+    const w = joinWorld();
+    const copied = await joinBeta({ url: LINK, betaUrl: BETA_URL, ...w });
+    assert.equal(copied, true);
+    assert.deepEqual(w.events, [`copy ${LINK}`, 'copied', 'wait 700', `open ${BETA_URL}`]);
+});
+
+test('if the copy fails, Join still opens TestFlight at once, saying nothing was copied', async () => {
+    const w = joinWorld({ write: async () => { throw new Error('NotAllowedError'); } });
+    assert.equal(await joinBeta({ url: LINK, betaUrl: BETA_URL, ...w }), false);
+    assert.deepEqual(w.events, [`copy ${LINK}`, `open ${BETA_URL}`]);
+});
+
+test('with no clipboard at all, Join still opens TestFlight', async () => {
+    const w = joinWorld({ write: null });
+    assert.equal(await joinBeta({ url: LINK, betaUrl: BETA_URL, ...w }), false);
+    assert.deepEqual(w.events, [`open ${BETA_URL}`]);
+});
+
+test('a copy that never answers doesn\'t hold Join back: TestFlight opens after the time limit', { timeout: 2000 }, async () => {
+    const events = [];
+    const copied = await joinBeta({
+        url: LINK,
+        betaUrl: BETA_URL,
+        clipboard: { writeText: () => new Promise(() => {}) },
+        navigate: (url) => events.push(`open ${url}`),
+        onCopied: () => events.push('copied'),
+        wait: async () => {},
+        copyTimeoutMs: 20,
+    });
+    assert.equal(copied, false);
+    assert.deepEqual(events, [`open ${BETA_URL}`]);
 });
 
 test('while checking, the page names nobody yet', () => {
