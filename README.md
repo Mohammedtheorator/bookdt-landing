@@ -70,6 +70,8 @@ loads, so the page is for people who don't have the app yet.
 
 ## Deploy (GitHub Pages)
 
+Every pull request must show the Check workflow (`.github/workflows/check.yml`) green before it is merged.
+
 1. Create a repo (e.g. `bookdt-landing`) and push this project to the `main` branch.
 2. In the repo: **Settings → Pages → Build and deployment → Source = GitHub Actions**.
 3. The included workflow (`.github/workflows/deploy.yml`) builds and deploys on every push to `main`.
