@@ -130,6 +130,29 @@
         background: #FFFFFF;
         color: var(--ink);
       }
+      /* The numbered steps: a Plum circle with White numbers (AA), the
+         step's words and its button beside it. */
+      .steps { list-style: none; margin: 0 0 12px; padding: 0; }
+      .step { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 20px; }
+      .num {
+        flex: none;
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: var(--plum);
+        color: #FFFFFF;
+        font-weight: 700;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+      }
+      .step:has(.button.primary) .num { margin-top: 10px; }
+      .stepbody { flex: 1; min-width: 0; }
+      .steptext { font-size: 1.125rem; font-weight: 700; margin: 4px 0 10px; }
+      .stepbody .note:empty { min-height: 0; margin: 0; }
       footer { margin-top: auto; padding-top: 32px; font-size: 0.875rem; color: var(--muted); }
       footer a { color: var(--muted); }
       @media (min-width: 768px) {

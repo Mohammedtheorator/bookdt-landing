@@ -64,7 +64,21 @@ const ANDROID = {
     href: `mailto:${SUPPORT_EMAIL}?subject=Android%20beta`,
 };
 const BETA = { label: 'Join the iPhone beta', href: BETA_URL };
-const COME_BACK = 'After you install, come back and tap this link again.';
+const COME_BACK = 'After you install, you can also come back and tap this link again.';
+// Step 3 names the app's own button (bookdt-app src/components/invite-paste.tsx),
+// on the first setup step after sign-in.
+const PASTE_STEP = 'Open bookdt, sign in, and tap \u201cGot an invite link? Paste it\u201d';
+// One motion, top to bottom: copy the link, get the app, paste it there. The
+// Join button copies the link too (joinBeta), so step 1 is the backup.
+const STEPS = [
+    { action: 'copy', text: 'Copy your invite' },
+    { action: 'beta', text: 'Join the iPhone beta' },
+    { action: 'paste', text: PASTE_STEP },
+];
+// How long "Link copied" shows before TestFlight opens, and how long a copy
+// may take before Join stops waiting for it.
+const COPIED_MS = 700;
+const COPY_TIMEOUT_MS = 1500;
 const DESKTOP = 'bookdt is on iPhone for now. Open this link on your phone.';
 const DESKTOP_DEAD = 'bookdt is on iPhone for now.';
 
@@ -74,7 +88,7 @@ export function pageFor(result, platform, code) {
     if (result.status === 'checking') {
         return {
             kind: 'checking', handle: null, title: 'Checking your invite…', body: null,
-            beta: null, comeBack: null, copy: null, openApp: null, desktop: null, android: null, order: [],
+            beta: null, comeBack: null, copy: null, steps: null, openApp: null, desktop: null, android: null, order: [],
         };
     }
 
@@ -87,6 +101,7 @@ export function pageFor(result, platform, code) {
             beta: BETA,
             comeBack: null,
             copy: null,
+            steps: null,
             openApp: null,
             desktop: platform === 'other' ? DESKTOP_DEAD : null,
             android: ANDROID,
@@ -109,13 +124,41 @@ export function pageFor(result, platform, code) {
             done: 'Copied. Paste it when you sign up.',
             url: INVITE_URL + code,
         },
+        steps: STEPS,
         openApp: platform === 'iphone' ? { label: 'Already have bookdt? Open it', href: openAppUrl(code) } : null,
         desktop: platform === 'other' ? DESKTOP : null,
         android: ANDROID,
         order: platform === 'android'
-            ? ['android', 'copy', 'beta']
+            ? ['android', 'steps', 'comeBack']
             : platform === 'other'
-                ? ['beta', 'desktop', 'copy', 'android']
-                : ['beta', 'copy', 'openApp', 'android'],
+                ? ['steps', 'comeBack', 'desktop', 'android']
+                : ['steps', 'comeBack', 'openApp', 'android'],
     };
+}
+
+// The Join button: copy the invite link inside the tap (iOS allows a
+// clipboard write only during one), say "Link copied", then open TestFlight.
+// A copy that fails or never answers still opens TestFlight, at once; the
+// Copy link step stays as the backup. Returns whether the link was copied.
+export async function joinBeta({ url, betaUrl, clipboard, navigate, onCopied, wait, copyTimeoutMs = COPY_TIMEOUT_MS }) {
+    let copied = false;
+    if (clipboard && typeof clipboard.writeText === 'function') {
+        let timer;
+        try {
+            copied = await Promise.race([
+                clipboard.writeText(url).then(() => true),
+                new Promise((resolve) => { timer = setTimeout(() => resolve(false), copyTimeoutMs); }),
+            ]);
+        } catch {
+            copied = false;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+    if (copied) {
+        onCopied();
+        await wait(COPIED_MS);
+    }
+    navigate(betaUrl);
+    return copied;
 }
