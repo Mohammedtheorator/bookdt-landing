@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import VennIcon from './VennIcon';
+import { EVENTS, track } from './analytics/index.js';
 
 const CORAL = '#FF6B5B';
 const PLUM = '#6B3FA0';
@@ -9,6 +10,10 @@ const CREAM = '#FAF8F5';
 
 // New visitors join the iPhone beta (TestFlight public link).
 const BETA_URL = 'https://testflight.apple.com/join/YnhysXkk';
+
+// Every Join the iPhone beta button says where it was tapped (a key event).
+const joinClicked = (location) => () =>
+    track(EVENTS.testflightJoinClicked, { page: 'landing', location }, { leaving: true });
 // Visitors who aren't on an iPhone get in touch here.
 const ANDROID_MAILTO = 'mailto:support@bookdt.app?subject=Android%20beta';
 // Standalone public privacy policy (GitHub Pages). It must match the OAuth consent screen.
@@ -530,7 +535,7 @@ function Nav() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
                 <a href="#features" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Features</a>
                 <a href={PRIVACY_URL} style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Privacy</a>
-                <a href={BETA_URL} style={{
+                <a href={BETA_URL} onClick={joinClicked('nav')} style={{
                     background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif',
                     fontSize: 14, fontWeight: 600, padding: '8px 18px', borderRadius: 100,
                     textDecoration: 'none', transition: 'opacity 0.2s',
@@ -567,7 +572,7 @@ export default function LandingPage() {
                     Bookdt is a calendar for your groupchat. Easily find time and make plans in a few taps.
                 </p>
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 20 }}>
-                    <a href={BETA_URL} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none' }}>
+                    <a href={BETA_URL} onClick={joinClicked('hero')} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none' }}>
                         Join the iPhone beta
                     </a>
                     <a href="#how-it-works" style={{ background: 'transparent', color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 600, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none', border: '1.5px solid rgba(255,255,255,0.25)' }}>
@@ -666,7 +671,7 @@ export default function LandingPage() {
                 <FadeSection>
                     <h2 style={{ fontFamily: 'Fraunces, serif', fontWeight: 900, fontSize: 'clamp(28px, 4vw, 48px)', color: 'white', marginBottom: 16 }}>Stop planning. Start doing.</h2>
                     <p style={{ color: '#9ca3af', fontSize: 18, maxWidth: 460, margin: '0 auto 36px', lineHeight: 1.6 }}>The next hangout is one tap away. Your friends are waiting.</p>
-                    <a href={BETA_URL} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 17, padding: '16px 40px', borderRadius: 100, textDecoration: 'none', display: 'inline-block' }}>
+                    <a href={BETA_URL} onClick={joinClicked('footer')} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 17, padding: '16px 40px', borderRadius: 100, textDecoration: 'none', display: 'inline-block' }}>
                         Join the iPhone beta
                     </a>
                     <BetaNote style={{ marginTop: 20 }} />
