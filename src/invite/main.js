@@ -3,6 +3,10 @@
 // text (textContent), never as HTML.
 import { codeFromSearch, fetchInviter, joinBeta, platformFrom, pageFor } from './invite.js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
+import { EVENTS, startAnalytics, track } from '../analytics/index.js';
+
+// Analytics never sees the code: events.js scrubs it from every event.
+startAnalytics();
 
 const root = document.getElementById('invite');
 const code = codeFromSearch(window.location.search);
@@ -51,6 +55,7 @@ function joinBlock(page) {
         href: page.beta.href,
         onclick: (event) => {
             event.preventDefault();
+            track(EVENTS.testflightJoinClicked, { page: 'invite', location: 'steps' }, { leaving: true });
             joinBeta({
                 url: page.copy.url,
                 betaUrl: page.beta.href,
@@ -82,7 +87,11 @@ function block(page, name) {
     switch (name) {
         case 'beta':
             return el('div', { class: 'block' },
-                el('a', { class: 'button primary', href: page.beta.href }, page.beta.label),
+                el('a', {
+                    class: 'button primary',
+                    href: page.beta.href,
+                    onclick: () => track(EVENTS.testflightJoinClicked, { page: 'invite', location: 'dead_link' }, { leaving: true }),
+                }, page.beta.label),
                 page.comeBack && el('p', { class: 'lead' }, page.comeBack));
         case 'steps':
             return page.steps && steps(page);
@@ -113,8 +122,17 @@ function render(page) {
     if (page.kind === 'dead') document.title = 'bookdt';
 }
 
+// invite_page_viewed: which answer the page showed, and on what kind of
+// device. Never the handle or the code.
+const viewed = (status) => track(EVENTS.invitePageViewed, { invite_status: status, platform });
+
 render(pageFor({ status: code ? 'checking' : 'dead' }, platform, code));
 if (code) {
     fetchInviter(code, { fetch: window.fetch.bind(window), url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY })
-        .then((result) => render(pageFor(result, platform, code)));
+        .then((result) => {
+            render(pageFor(result, platform, code));
+            viewed(result.status);
+        });
+} else {
+    viewed('dead');
 }
