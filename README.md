@@ -86,3 +86,17 @@ Every pull request must show the Check workflow (`.github/workflows/check.yml`) 
 
 Homepage `https://bookdt.app` and privacy `https://privacy.bookdt.app` are already set on the
 consent screen. Changing either forces a fresh verification cycle, so leave them as-is.
+
+## Analytics (PostHog)
+
+Both pages send to PostHog project 739511 (`src/analytics/`). Every event carries `brand: bookdt`
+(one project holds several brands) and `env`, `production` only on bookdt.app itself, so local
+runs never count. Pageviews and page leaves, plus two events: `testflight_join_clicked` (`page`,
+`location`) on every Join the iPhone beta button, and `invite_page_viewed` (`invite_status`,
+`platform`). No session recording, no surveys, no person profiles.
+
+The invite code never reaches PostHog: `before_send` blanks the value after `code=` in every
+string of every event (`test/analytics.test.js`). The project token in `src/analytics/config.js`
+is public by design (it can only send events); `VITE_POSTHOG_TOKEN` set to nothing turns
+analytics off for a build.
+

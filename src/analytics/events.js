@@ -36,7 +36,7 @@ export function scrubString(value) {
 function scrub(value) {
     if (typeof value === 'string') return scrubString(value);
     if (Array.isArray(value)) return value.map(scrub);
-    if (value && typeof value === 'object') {
+    if (value && typeof value === 'object' && !(value instanceof Date)) {
         const out = {};
         for (const [key, v] of Object.entries(value)) out[key] = scrub(v);
         return out;
@@ -44,11 +44,16 @@ function scrub(value) {
     return value;
 }
 
-// posthog-js before_send: scrub the whole event, then stamp the brand, so
-// even an event sent before register() runs carries it.
+// posthog-js before_send: scrub what the event says (its properties and
+// person properties; the rest, such as uuid and timestamp, stays exactly as
+// the SDK made it), then stamp the brand, so even an event sent before
+// register() runs carries it.
 export function prepareEvent(event, env) {
     if (!event) return event;
-    const out = scrub(event);
+    const out = { ...event };
+    for (const key of ['properties', '$set', '$set_once']) {
+        if (event[key]) out[key] = scrub(event[key]);
+    }
     out.properties = { ...(out.properties || {}), brand: BRAND, env };
     return out;
 }
