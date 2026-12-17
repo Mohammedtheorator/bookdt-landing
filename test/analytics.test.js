@@ -44,6 +44,14 @@ test('the invite code never leaves the page, wherever it hides', () => {
     assert.equal(out.properties.$initial_current_url, 'https://bookdt.app/invite?utm_source=x&code=#top');
 });
 
+test('the rest of the event stays exactly as the SDK made it', () => {
+    const timestamp = new Date('2026-12-16T12:00:00Z');
+    const out = prepareEvent({ uuid: 'u-1', event: '$pageview', timestamp, properties: {} }, 'production');
+    assert.equal(out.timestamp, timestamp);
+    assert.equal(out.uuid, 'u-1');
+    assert.equal(out.event, '$pageview');
+});
+
 test('other query values are kept', () => {
     assert.equal(scrubString('https://bookdt.app/?utm_source=tiktok&ref=a'), 'https://bookdt.app/?utm_source=tiktok&ref=a');
     assert.equal(scrubString('https://bookdt.app/?zipcode=1'), 'https://bookdt.app/?zipcode=1');
