@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://bookdt.app/support" />
+
+    <title>bookdt support</title>
+    <meta name="description" content="Get help with bookdt: email us, report or block someone, or delete your account." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* Brand: Cream background, Ink text, Coral fill with Ink text for the
+         main button (6.7:1), Plum accents on Cream. Body text 16px or more. */
+      :root {
+        --coral: #FF6B5B;
+        --plum: #6B3FA0;
+        --ink: #0F1020;
+        --cream: #FAF8F5;
+        --muted: #4B4D5C;
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--cream);
+        color: var(--ink);
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: 1rem;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .page {
+        box-sizing: border-box;
+        min-height: 100vh;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 32px 24px 48px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        text-decoration: none;
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        min-height: 44px;
+        align-self: flex-start;
+      }
+      main { margin-top: 40px; }
+      .title {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 700;
+        font-size: 2rem;
+        line-height: 1.15;
+        margin: 0 0 16px;
+        overflow-wrap: anywhere;
+      }
+      .body { font-size: 1.125rem; margin: 0 0 28px; }
+      .button {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 20px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 1.0625rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .primary { background: var(--coral); color: var(--ink); border: 0; }
+      .button:focus-visible, a:focus-visible {
+        outline: 3px solid var(--plum);
+        outline-offset: 3px;
+      }
+      h2 {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 700;
+        font-size: 1.375rem;
+        line-height: 1.25;
+        margin: 40px 0 8px;
+      }
+      h3 { font-size: 1.0625rem; font-weight: 700; margin: 20px 0 4px; }
+      p { margin: 0 0 12px; }
+      main a:not(.button) { color: var(--plum); font-weight: 700; text-underline-offset: 3px; }
+      footer { margin-top: auto; padding-top: 32px; font-size: 0.875rem; color: var(--muted); }
+      footer a { color: var(--muted); }
+      @media (min-width: 768px) {
+        .page { padding-top: 64px; max-width: 560px; }
+        main { margin-top: 64px; }
+        .title { font-size: 2.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a class="brand" href="/" aria-label="bookdt home">
+        <!-- The logo: each overlap filled with its blend color through clip-paths. -->
+        <svg width="40" height="40" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="c-top"><circle cx="100" cy="68" r="56" /></clipPath>
+            <clipPath id="c-bl"><circle cx="70" cy="120" r="56" /></clipPath>
+          </defs>
+          <circle cx="100" cy="68" r="56" fill="#FF6B5B" />
+          <circle cx="70" cy="120" r="56" fill="#6B3FA0" />
+          <circle cx="130" cy="120" r="56" fill="#FFD23F" />
+          <circle cx="70" cy="120" r="56" fill="#C44B7D" clip-path="url(#c-top)" />
+          <circle cx="130" cy="120" r="56" fill="#FF9D3A" clip-path="url(#c-top)" />
+          <circle cx="130" cy="120" r="56" fill="#7BA05B" clip-path="url(#c-bl)" />
+          <g clip-path="url(#c-top)"><circle cx="130" cy="120" r="56" fill="#B96A4A" clip-path="url(#c-bl)" /></g>
+          <text x="100" y="110" text-anchor="middle" dominant-baseline="middle" font-size="38" font-weight="700" fill="#FFFFFF" font-family="DM Sans, sans-serif">10</text>
+        </svg>
+        <span>bookdt</span>
+      </a>
+      <main>
+        <h1 class="title">How can we help?</h1>
+        <p class="body">Email us about anything: a problem, a question, or someone's behavior. A person reads every message, and we reply within 24 hours.</p>
+        <p><a class="button primary" href="mailto:support@bookdt.app?subject=bookdt%20support">Email support@bookdt.app</a></p>
+
+        <h2>Safety</h2>
+        <h3>Report someone</h3>
+        <p>Tap More on a friend or a plan, or press and hold a message, then choose Report. We look at every report within 24 hours, and the person isn't told.</p>
+        <h3>Block someone</h3>
+        <p>Block is in the same menus. They can't find you, message you or make plans with you, and they aren't told. To undo it, go to Profile, then Blocked people.</p>
+
+        <h2>Your account</h2>
+        <h3>Delete your account</h3>
+        <p>In the app, go to Profile, then Delete account. It happens right away and can't be undone. Can't sign in? Email us and we'll delete it for you.</p>
+        <h3>Your account is suspended</h3>
+        <p>If you think we got it wrong, email us with your handle.</p>
+
+        <h2>Plans and calendar</h2>
+        <h3>No times show up</h3>
+        <p>Check your free hours in Profile, and try a shorter plan or other days. A time only shows when everyone is free.</p>
+        <h3>Google Calendar</h3>
+        <p>Connecting it is optional. If your busy times look out of date, open Profile and sync your calendar again.</p>
+      </main>
+      <footer>
+        <a href="https://privacy.bookdt.app">Privacy</a> · <a href="https://privacy.bookdt.app/terms">Terms</a> · <a href="/">bookdt.app</a>
+      </footer>
+    </div>
+    <script type="module" src="/src/support/main.js"></script>
+  </body>
+</html>

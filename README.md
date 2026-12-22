@@ -68,6 +68,13 @@ loads, so the page is for people who don't have the app yet.
   `npm run check` and `npm run check:dist` run `scripts/check-invite.mjs` (the head tags, the
   preview image, the copy rules, and no secret key) beside the apple-app-site-association check.
 
+## The support page
+
+`https://bookdt.app/support` is `support.html`, the third page in the Vite build, served with a 200 as
+the invite page is. It is the Support URL in App Store Connect, so it must always load and show
+`support@bookdt.app`. Plain HTML; its only script is analytics. `scripts/check-support.mjs` (part of
+`npm run check` and `check:dist`) checks both, and the copy rules.
+
 ## Deploy (GitHub Pages)
 
 Every pull request must show the Check workflow (`.github/workflows/check.yml`) green before it is merged.
@@ -89,7 +96,7 @@ consent screen. Changing either forces a fresh verification cycle, so leave them
 
 ## Analytics (PostHog)
 
-Both pages send to PostHog project 739511 (`src/analytics/`). Every event carries `brand: bookdt`
+Every page sends to PostHog project 739511 (`src/analytics/`). Every event carries `brand: bookdt`
 (one project holds several brands) and `env`, `production` only on bookdt.app itself, so local
 runs never count. Pageviews and page leaves, plus two events: `testflight_join_clicked` (`page`,
 `location`) on every Join the iPhone beta button, and `invite_page_viewed` (`invite_status`,

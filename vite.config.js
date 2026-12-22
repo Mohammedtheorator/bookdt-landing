@@ -10,13 +10,15 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    // Two pages: the landing page, and the invite page. invite.html builds to
+    // Three pages: landing, invite and support. invite.html builds to
     // dist/invite.html, which GitHub Pages serves at /invite with a 200 (a
-    // folder, invite/index.html, would answer /invite with a 301).
+    // folder, invite/index.html, would answer /invite with a 301). The same
+    // for support.html at /support, the App Store's Support URL.
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         invite: fileURLToPath(new URL('./invite.html', import.meta.url)),
+        support: fileURLToPath(new URL('./support.html', import.meta.url)),
       },
     },
   },
