@@ -18,6 +18,7 @@ const joinClicked = (location) => () =>
 const ANDROID_MAILTO = 'mailto:support@bookdt.app?subject=Android%20beta';
 // Standalone public privacy policy (GitHub Pages). It must match the OAuth consent screen.
 const PRIVACY_URL = 'https://privacy.bookdt.app';
+const TERMS_URL = 'https://privacy.bookdt.app/terms';
 
 // ── Timezone clock card ──────────────────────────────────────────────────────
 function TZCard({ city, emoji, offsetHours }) {
@@ -685,7 +686,8 @@ export default function LandingPage() {
                 </div>
                 <div style={{ display: 'flex', gap: 20, justifyContent: 'center', marginBottom: 16 }}>
                     <a href={PRIVACY_URL} style={{ color: '#6b7280', fontSize: 14, textDecoration: 'none' }}>Privacy</a>
-                    <a href="mailto:support@bookdt.app" style={{ color: '#6b7280', fontSize: 14, textDecoration: 'none' }}>Contact</a>
+                    <a href={TERMS_URL} style={{ color: '#6b7280', fontSize: 14, textDecoration: 'none' }}>Terms</a>
+                    <a href="/support" style={{ color: '#6b7280', fontSize: 14, textDecoration: 'none' }}>Support</a>
                 </div>
                 <p style={{ color: '#9ca3af', fontSize: 13 }}>© 2026 Bookdt. All rights reserved.</p>
             </footer>
