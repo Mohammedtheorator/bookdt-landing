@@ -10,8 +10,8 @@ import {
     platformFrom,
     pageFor,
     openAppUrl,
-    joinBeta,
-    BETA_URL,
+    getApp,
+    APP_STORE_URL,
     SUPPORT_EMAIL,
 } from '../src/invite/invite.js';
 
@@ -140,16 +140,16 @@ test('a live link names the inviter by handle only', () => {
     assert.equal(page.handle, 'mohammed');
 });
 
-test('a live link offers the beta, the come back line, and the support address', () => {
+test('a live link offers the app, the come back line, and the support address', () => {
     const page = pageFor({ status: 'live', handle: 'mohammed' }, 'iphone', CODE);
-    assert.deepEqual(page.beta, { label: 'Join the iPhone beta', href: BETA_URL });
-    assert.equal(BETA_URL, 'https://testflight.apple.com/join/YnhysXkk');
+    assert.deepEqual(page.app, { label: 'Get the iPhone app', href: APP_STORE_URL });
+    assert.equal(APP_STORE_URL, 'https://apps.apple.com/app/bookdt/id6831267885');
     assert.equal(page.comeBack, 'After you install, you can also come back and tap this link again.');
     assert.match(page.android.text, /Android/);
     assert.match(page.android.text, /coming soon/);
     assert.equal(page.android.email, SUPPORT_EMAIL);
     assert.equal(SUPPORT_EMAIL, 'support@bookdt.app');
-    assert.equal(page.android.href, 'mailto:support@bookdt.app?subject=Android%20beta');
+    assert.equal(page.android.href, 'mailto:support@bookdt.app?subject=bookdt%20for%20Android');
 });
 
 test('a live link can be copied and opened in the app', () => {
@@ -184,13 +184,13 @@ test('on a computer the page says to open the link on a phone', () => {
     assert.equal(page.openApp, null);
 });
 
-test('a dead link says so kindly, names nobody, and still offers the beta', () => {
+test('a dead link says so kindly, names nobody, and still offers the app', () => {
     const page = pageFor({ status: 'dead' }, 'iphone', CODE);
     assert.equal(page.kind, 'dead');
     assert.equal(page.title, "This link doesn't work anymore");
     assert.equal(page.handle, null);
     assert.ok(!allText(page).includes('@'.concat('mohammed')));
-    assert.equal(page.beta.href, BETA_URL);
+    assert.equal(page.app.href, APP_STORE_URL);
     assert.equal(page.copy, null);
     assert.equal(page.openApp, null);
     assert.equal(page.comeBack, null);
@@ -207,23 +207,23 @@ test('when the server cannot be reached the page still works, naming nobody', ()
     assert.equal(page.kind, 'invite');
     assert.equal(page.handle, null);
     assert.match(page.title, /^A friend /);
-    assert.equal(page.beta.href, BETA_URL);
+    assert.equal(page.app.href, APP_STORE_URL);
     assert.equal(page.comeBack, 'After you install, you can also come back and tap this link again.');
     assert.equal(page.copy.url, 'https://bookdt.app/invite?code=' + CODE);
 });
 
-// ── The steps: copy, join the beta, paste in the app ───────────────────────
+// ── The steps: copy, get the app, paste in the app ───────────────────────
 
-test('a live link starts with three numbered steps: copy, join the beta, then paste in the app', () => {
+test('a live link starts with three numbered steps: copy, get the app, then paste in the app', () => {
     for (const result of [{ status: 'live', handle: 'mohammed' }, { status: 'unknown' }]) {
         const page = pageFor(result, 'iphone', CODE);
-        assert.deepEqual(page.steps.map((s) => s.action), ['copy', 'beta', 'paste']);
+        assert.deepEqual(page.steps.map((s) => s.action), ['copy', 'app', 'paste']);
         assert.equal(page.steps[0].text, 'Copy your invite');
         assert.equal(page.copy.label, 'Copy link');
-        assert.equal(page.beta.label, 'Join the iPhone beta');
+        assert.equal(page.app.label, 'Get the iPhone app');
         // The steps come first, the come back line after them, smaller.
         assert.deepEqual(page.order.slice(0, 2), ['steps', 'comeBack']);
-        assert.ok(!page.order.includes('beta') && !page.order.includes('copy'), 'no second Join or Copy below');
+        assert.ok(!page.order.includes('app') && !page.order.includes('copy'), 'no second Get or Copy below');
     }
 });
 
@@ -241,13 +241,13 @@ test('on a computer the steps come first and the phone line stays; on Android it
     assert.deepEqual(android.order, ['android', 'steps', 'comeBack']);
 });
 
-test('a dead link has no steps: only the beta, as before', () => {
+test('a dead link has no steps: only the app, as before', () => {
     const page = pageFor({ status: 'dead' }, 'iphone', CODE);
     assert.equal(page.steps, null);
-    assert.deepEqual(page.order, ['beta', 'android']);
+    assert.deepEqual(page.order, ['app', 'android']);
 });
 
-// joinBeta with a clipboard and a clock that record what happened, in order.
+// getApp with a clipboard and a clock that record what happened, in order.
 function joinWorld({ write } = {}) {
     const events = [];
     return {
@@ -260,30 +260,30 @@ function joinWorld({ write } = {}) {
 }
 const LINK = 'https://bookdt.app/invite?code=' + 'a1b2c3d4e5f6';
 
-test('Join the iPhone beta copies the link first, says so, then opens TestFlight', async () => {
+test('Get the iPhone app copies the link first, says so, then opens the App Store', async () => {
     const w = joinWorld();
-    const copied = await joinBeta({ url: LINK, betaUrl: BETA_URL, ...w });
+    const copied = await getApp({ url: LINK, storeUrl: APP_STORE_URL, ...w });
     assert.equal(copied, true);
-    assert.deepEqual(w.events, [`copy ${LINK}`, 'copied', 'wait 700', `open ${BETA_URL}`]);
+    assert.deepEqual(w.events, [`copy ${LINK}`, 'copied', 'wait 700', `open ${APP_STORE_URL}`]);
 });
 
-test('if the copy fails, Join still opens TestFlight at once, saying nothing was copied', async () => {
+test('if the copy fails, Get still opens the App Store at once, saying nothing was copied', async () => {
     const w = joinWorld({ write: async () => { throw new Error('NotAllowedError'); } });
-    assert.equal(await joinBeta({ url: LINK, betaUrl: BETA_URL, ...w }), false);
-    assert.deepEqual(w.events, [`copy ${LINK}`, `open ${BETA_URL}`]);
+    assert.equal(await getApp({ url: LINK, storeUrl: APP_STORE_URL, ...w }), false);
+    assert.deepEqual(w.events, [`copy ${LINK}`, `open ${APP_STORE_URL}`]);
 });
 
-test('with no clipboard at all, Join still opens TestFlight', async () => {
+test('with no clipboard at all, Get still opens the App Store', async () => {
     const w = joinWorld({ write: null });
-    assert.equal(await joinBeta({ url: LINK, betaUrl: BETA_URL, ...w }), false);
-    assert.deepEqual(w.events, [`open ${BETA_URL}`]);
+    assert.equal(await getApp({ url: LINK, storeUrl: APP_STORE_URL, ...w }), false);
+    assert.deepEqual(w.events, [`open ${APP_STORE_URL}`]);
 });
 
-test('a copy that never answers doesn\'t hold Join back: TestFlight opens after the time limit', { timeout: 2000 }, async () => {
+test('a copy that never answers doesn\'t hold Get back: the App Store opens after the time limit', { timeout: 2000 }, async () => {
     const events = [];
-    const copied = await joinBeta({
+    const copied = await getApp({
         url: LINK,
-        betaUrl: BETA_URL,
+        storeUrl: APP_STORE_URL,
         clipboard: { writeText: () => new Promise(() => {}) },
         navigate: (url) => events.push(`open ${url}`),
         onCopied: () => events.push('copied'),
@@ -291,7 +291,7 @@ test('a copy that never answers doesn\'t hold Join back: TestFlight opens after 
         copyTimeoutMs: 20,
     });
     assert.equal(copied, false);
-    assert.deepEqual(events, [`open ${BETA_URL}`]);
+    assert.deepEqual(events, [`open ${APP_STORE_URL}`]);
 });
 
 test('while checking, the page names nobody yet', () => {

@@ -59,7 +59,7 @@ test('other query values are kept', () => {
 
 test('the key event names are fixed', () => {
     assert.deepEqual(EVENTS, {
-        testflightJoinClicked: 'testflight_join_clicked',
+        appStoreClicked: 'app_store_clicked',
         invitePageViewed: 'invite_page_viewed',
     });
 });

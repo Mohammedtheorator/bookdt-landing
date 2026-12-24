@@ -1,7 +1,7 @@
 // Draws the invite page (invite.html). The words and the choices live in
 // invite.js; this file only turns them into elements. Text always goes in as
 // text (textContent), never as HTML.
-import { codeFromSearch, fetchInviter, joinBeta, platformFrom, pageFor } from './invite.js';
+import { codeFromSearch, fetchInviter, getApp, platformFrom, pageFor } from './invite.js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
 import { EVENTS, startAnalytics, track } from '../analytics/index.js';
 
@@ -46,26 +46,26 @@ function copyBlock(copy) {
     return [button, note];
 }
 
-// Join the iPhone beta, as step 2: it copies the link first (joinBeta), then
-// opens TestFlight. The href stays, so the link works without the script.
-function joinBlock(page) {
+// Get the iPhone app, as step 2: it copies the link first (getApp), then
+// opens the App Store. The href stays, so the link works without the script.
+function appBlock(page) {
     const note = el('p', { class: 'note', role: 'status', 'aria-live': 'polite' });
     const link = el('a', {
         class: 'button primary',
-        href: page.beta.href,
+        href: page.app.href,
         onclick: (event) => {
             event.preventDefault();
-            track(EVENTS.testflightJoinClicked, { page: 'invite', location: 'steps' }, { leaving: true });
-            joinBeta({
+            track(EVENTS.appStoreClicked, { page: 'invite', location: 'steps' }, { leaving: true });
+            getApp({
                 url: page.copy.url,
-                betaUrl: page.beta.href,
+                storeUrl: page.app.href,
                 clipboard: window.navigator.clipboard,
                 navigate: (url) => window.location.assign(url),
                 onCopied: () => { note.textContent = 'Link copied'; },
                 wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
             });
         },
-    }, page.beta.label);
+    }, page.app.label);
     return [link, note];
 }
 
@@ -73,7 +73,7 @@ function steps(page) {
     const body = (step) => {
         switch (step.action) {
             case 'copy': return [el('p', { class: 'steptext' }, step.text), ...copyBlock(page.copy)];
-            case 'beta': return joinBlock(page);
+            case 'app': return appBlock(page);
             default: return [el('p', { class: 'steptext' }, step.text)];
         }
     };
@@ -85,13 +85,13 @@ function steps(page) {
 
 function block(page, name) {
     switch (name) {
-        case 'beta':
+        case 'app':
             return el('div', { class: 'block' },
                 el('a', {
                     class: 'button primary',
-                    href: page.beta.href,
-                    onclick: () => track(EVENTS.testflightJoinClicked, { page: 'invite', location: 'dead_link' }, { leaving: true }),
-                }, page.beta.label),
+                    href: page.app.href,
+                    onclick: () => track(EVENTS.appStoreClicked, { page: 'invite', location: 'dead_link' }, { leaving: true }),
+                }, page.app.label),
                 page.comeBack && el('p', { class: 'lead' }, page.comeBack));
         case 'steps':
             return page.steps && steps(page);

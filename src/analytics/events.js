@@ -9,9 +9,9 @@ export const BRAND = 'bookdt';
 
 // Key events: the names agent-hq's brand record lists under key_events.
 export const EVENTS = {
-    // A tap on any Join the iPhone beta button: landing (nav, hero, footer)
+    // A tap on any Get the app button, which opens the App Store: landing (nav, hero, footer)
     // or the invite page. Properties: page, location.
-    testflightJoinClicked: 'testflight_join_clicked',
+    appStoreClicked: 'app_store_clicked',
     // The invite page answered. Properties: invite_status (live, dead,
     // unknown) and platform (iphone, android, other). Never the code or the
     // inviter's handle.

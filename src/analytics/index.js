@@ -27,7 +27,7 @@ export function startAnalytics() {
     posthog.register({ brand: BRAND, env });
 }
 
-// For a tap that leaves the page (TestFlight): sent at once, by beacon, so
+// For a tap that leaves the page (the App Store): sent at once, by beacon, so
 // the navigation can't drop it.
 export function track(event, properties, { leaving = false } = {}) {
     if (!started) return;
