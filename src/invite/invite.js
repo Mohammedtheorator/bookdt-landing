@@ -6,7 +6,7 @@
 // is for people who don't have the app yet. It names the inviter by handle only
 // (invite_preview, migration 0042 in bookdt-app), never a photo or a name.
 
-export const BETA_URL = 'https://testflight.apple.com/join/YnhysXkk';
+export const APP_STORE_URL = 'https://apps.apple.com/app/bookdt/id6831267885';
 export const SUPPORT_EMAIL = 'support@bookdt.app';
 export const INVITE_URL = 'https://bookdt.app/invite?code=';
 
@@ -61,22 +61,22 @@ export function openAppUrl(code) {
 const ANDROID = {
     text: 'On Android? bookdt for Android is coming soon. Questions? Email',
     email: SUPPORT_EMAIL,
-    href: `mailto:${SUPPORT_EMAIL}?subject=Android%20beta`,
+    href: `mailto:${SUPPORT_EMAIL}?subject=bookdt%20for%20Android`,
 };
-const BETA = { label: 'Join the iPhone beta', href: BETA_URL };
+const APP = { label: 'Get the iPhone app', href: APP_STORE_URL };
 const COME_BACK = 'After you install, you can also come back and tap this link again.';
 // Step 3 names the app's own button (bookdt-app src/components/invite-paste.tsx),
 // on the first setup step after sign-in.
 const PASTE_STEP = 'Open bookdt, sign in, and tap \u201cGot an invite link? Paste it\u201d';
 // One motion, top to bottom: copy the link, get the app, paste it there. The
-// Join button copies the link too (joinBeta), so step 1 is the backup.
+// Get button copies the link too (getApp), so step 1 is the backup.
 const STEPS = [
     { action: 'copy', text: 'Copy your invite' },
-    { action: 'beta', text: 'Join the iPhone beta' },
+    { action: 'app', text: 'Get the iPhone app' },
     { action: 'paste', text: PASTE_STEP },
 ];
-// How long "Link copied" shows before TestFlight opens, and how long a copy
-// may take before Join stops waiting for it.
+// How long "Link copied" shows before the App Store opens, and how long a copy
+// may take before Get stops waiting for it.
 const COPIED_MS = 700;
 const COPY_TIMEOUT_MS = 1500;
 const DESKTOP = 'bookdt is on iPhone for now. Open this link on your phone.';
@@ -88,7 +88,7 @@ export function pageFor(result, platform, code) {
     if (result.status === 'checking') {
         return {
             kind: 'checking', handle: null, title: 'Checking your invite…', body: null,
-            beta: null, comeBack: null, copy: null, steps: null, openApp: null, desktop: null, android: null, order: [],
+            app: null, comeBack: null, copy: null, steps: null, openApp: null, desktop: null, android: null, order: [],
         };
     }
 
@@ -98,14 +98,14 @@ export function pageFor(result, platform, code) {
             handle: null,
             title: "This link doesn't work anymore",
             body: 'Ask your friend to send you their link again. You can still get bookdt and find time with your friends.',
-            beta: BETA,
+            app: APP,
             comeBack: null,
             copy: null,
             steps: null,
             openApp: null,
             desktop: platform === 'other' ? DESKTOP_DEAD : null,
             android: ANDROID,
-            order: platform === 'android' ? ['android', 'beta'] : ['beta', ...(platform === 'other' ? ['desktop'] : []), 'android'],
+            order: platform === 'android' ? ['android', 'app'] : ['app', ...(platform === 'other' ? ['desktop'] : []), 'android'],
         };
     }
 
@@ -117,7 +117,7 @@ export function pageFor(result, platform, code) {
         body: platform === 'android'
             ? "bookdt finds the times you're both free. It's on iPhone for now."
             : "bookdt finds the times you're both free. Open this link in the app and you'll be friends right away.",
-        beta: BETA,
+        app: APP,
         comeBack: COME_BACK,
         copy: {
             label: 'Copy link',
@@ -136,11 +136,11 @@ export function pageFor(result, platform, code) {
     };
 }
 
-// The Join button: copy the invite link inside the tap (iOS allows a
-// clipboard write only during one), say "Link copied", then open TestFlight.
-// A copy that fails or never answers still opens TestFlight, at once; the
+// The Get button: copy the invite link inside the tap (iOS allows a
+// clipboard write only during one), say "Link copied", then open the App Store.
+// A copy that fails or never answers still opens the App Store, at once; the
 // Copy link step stays as the backup. Returns whether the link was copied.
-export async function joinBeta({ url, betaUrl, clipboard, navigate, onCopied, wait, copyTimeoutMs = COPY_TIMEOUT_MS }) {
+export async function getApp({ url, storeUrl, clipboard, navigate, onCopied, wait, copyTimeoutMs = COPY_TIMEOUT_MS }) {
     let copied = false;
     if (clipboard && typeof clipboard.writeText === 'function') {
         let timer;
@@ -159,6 +159,6 @@ export async function joinBeta({ url, betaUrl, clipboard, navigate, onCopied, wa
         onCopied();
         await wait(COPIED_MS);
     }
-    navigate(betaUrl);
+    navigate(storeUrl);
     return copied;
 }

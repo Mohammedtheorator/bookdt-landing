@@ -8,14 +8,15 @@ const BUTTER = '#FFD23F';
 const INK = '#0F1020';
 const CREAM = '#FAF8F5';
 
-// New visitors join the iPhone beta (TestFlight public link).
-const BETA_URL = 'https://testflight.apple.com/join/YnhysXkk';
+// New visitors get the iPhone app from the App Store. No country in the link:
+// Apple opens each visitor's own store.
+const APP_STORE_URL = 'https://apps.apple.com/app/bookdt/id6831267885';
 
-// Every Join the iPhone beta button says where it was tapped (a key event).
-const joinClicked = (location) => () =>
-    track(EVENTS.testflightJoinClicked, { page: 'landing', location }, { leaving: true });
+// Every Get the app button says where it was tapped (a key event).
+const getClicked = (location) => () =>
+    track(EVENTS.appStoreClicked, { page: 'landing', location }, { leaving: true });
 // Visitors who aren't on an iPhone get in touch here.
-const ANDROID_MAILTO = 'mailto:support@bookdt.app?subject=Android%20beta';
+const ANDROID_MAILTO = 'mailto:support@bookdt.app?subject=bookdt%20for%20Android';
 // Standalone public privacy policy (GitHub Pages). It must match the OAuth consent screen.
 const PRIVACY_URL = 'https://privacy.bookdt.app';
 const TERMS_URL = 'https://privacy.bookdt.app/terms';
@@ -481,13 +482,13 @@ function FadeSection({ children, style = {} }) {
 
 // VennIcon is imported from ./VennIcon
 
-// ── Beta note (under the beta buttons) ──────────────────────────────────────
+// ── App note (under the Get the app buttons) ──────────────────────────────────────
 const NOTE_LINK_STYLE = { color: 'rgba(255,255,255,0.75)', textDecoration: 'underline', textUnderlineOffset: 3 };
 
-function BetaNote({ style = {} }) {
+function AppNote({ style = {} }) {
     return (
         <div style={{ fontFamily: 'DM Sans, sans-serif', color: '#9ca3af', fontSize: 14, lineHeight: 1.6, ...style }}>
-            <p style={{ margin: 0 }}>Free beta for iPhone. Android coming soon.</p>
+            <p style={{ margin: 0 }}>Free on the App Store for iPhone. Android coming soon.</p>
             <p style={{ margin: 0 }}>
                 Not on an iPhone? Email us at <a href={ANDROID_MAILTO} style={NOTE_LINK_STYLE}>support@bookdt.app</a>
             </p>
@@ -534,13 +535,13 @@ function Nav() {
         }}>
             <NavLogo />
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-                <a href="#features" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Features</a>
-                <a href={PRIVACY_URL} style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Privacy</a>
-                <a href={BETA_URL} onClick={joinClicked('nav')} style={{
+                <a href="#features" className="nav-features" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Features</a>
+                <a href={PRIVACY_URL} className="nav-privacy" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', fontFamily: 'DM Sans, sans-serif' }}>Privacy</a>
+                <a href={APP_STORE_URL} onClick={getClicked('nav')} style={{
                     background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif',
                     fontSize: 14, fontWeight: 600, padding: '8px 18px', borderRadius: 100,
-                    textDecoration: 'none', transition: 'opacity 0.2s',
-                }}>Join beta</a>
+                    textDecoration: 'none', transition: 'opacity 0.2s', whiteSpace: 'nowrap',
+                }}>Get the app</a>
             </div>
         </nav>
     );
@@ -556,6 +557,9 @@ export default function LandingPage() {
                 * { box-sizing: border-box; }
                 html { scroll-behavior: smooth; }
                 a:hover { opacity: 0.85; }
+                /* Narrow phones: the Get the app button keeps its one line. Privacy is in the footer too. */
+                @media (max-width: 480px) { .nav-features { display: none; } }
+                @media (max-width: 359px) { .nav-privacy { display: none; } }
             `}</style>
 
             <Nav />
@@ -573,14 +577,14 @@ export default function LandingPage() {
                     Bookdt is a calendar for your groupchat. Easily find time and make plans in a few taps.
                 </p>
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 20 }}>
-                    <a href={BETA_URL} onClick={joinClicked('hero')} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none' }}>
-                        Join the iPhone beta
+                    <a href={APP_STORE_URL} onClick={getClicked('hero')} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none' }}>
+                        Get the iPhone app
                     </a>
                     <a href="#how-it-works" style={{ background: 'transparent', color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 600, fontSize: 16, padding: '14px 32px', borderRadius: 100, textDecoration: 'none', border: '1.5px solid rgba(255,255,255,0.25)' }}>
                         How it works
                     </a>
                 </div>
-                <BetaNote style={{ marginBottom: 64 }} />
+                <AppNote style={{ marginBottom: 64 }} />
 
                 {/* Comparison cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, maxWidth: 860, width: '100%', textAlign: 'left', alignItems: 'start' }}>
@@ -672,10 +676,10 @@ export default function LandingPage() {
                 <FadeSection>
                     <h2 style={{ fontFamily: 'Fraunces, serif', fontWeight: 900, fontSize: 'clamp(28px, 4vw, 48px)', color: 'white', marginBottom: 16 }}>Stop planning. Start doing.</h2>
                     <p style={{ color: '#9ca3af', fontSize: 18, maxWidth: 460, margin: '0 auto 36px', lineHeight: 1.6 }}>The next hangout is one tap away. Your friends are waiting.</p>
-                    <a href={BETA_URL} onClick={joinClicked('footer')} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 17, padding: '16px 40px', borderRadius: 100, textDecoration: 'none', display: 'inline-block' }}>
-                        Join the iPhone beta
+                    <a href={APP_STORE_URL} onClick={getClicked('footer')} style={{ background: CORAL, color: 'white', fontFamily: 'DM Sans, sans-serif', fontWeight: 700, fontSize: 17, padding: '16px 40px', borderRadius: 100, textDecoration: 'none', display: 'inline-block' }}>
+                        Get the iPhone app
                     </a>
-                    <BetaNote style={{ marginTop: 20 }} />
+                    <AppNote style={{ marginTop: 20 }} />
                 </FadeSection>
             </section>
 

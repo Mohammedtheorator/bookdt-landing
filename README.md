@@ -8,9 +8,9 @@ The only wiring differences from the in-app version:
 
 - Privacy links point to `https://privacy.bookdt.app` (absolute — must match the OAuth
   consent screen's privacy policy URL exactly).
-- The "Join beta" (nav) and "Join the iPhone beta" CTAs point to the TestFlight public link
-  (`https://testflight.apple.com/join/YnhysXkk`). Visitors not on an iPhone are pointed to
-  `support@bookdt.app` (subject "Android beta").
+- The "Get the app" (nav) and "Get the iPhone app" CTAs point to the App Store listing
+  (`https://apps.apple.com/app/bookdt/id6831267885`). Visitors not on an iPhone are pointed to
+  `support@bookdt.app` (subject "bookdt for Android").
 
 ## Local dev
 
@@ -50,8 +50,8 @@ loads, so the page is for people who don't have the app yet.
   and shows the inviter's handle only. A dead, reset or group code, a suspended inviter, and an
   unknown code all read "This link doesn't work anymore". If the database can't be reached, the page
   still works and says "A friend".
-- Three numbered steps at the top: 1 Copy your invite (Copy link), 2 Join the iPhone beta, which
-  copies the link first, says "Link copied", then opens TestFlight (a copy that fails still opens
+- Three numbered steps at the top: 1 Copy your invite (Copy link), 2 Get the iPhone app, which
+  copies the link first, says "Link copied", then opens the App Store (a copy that fails still opens
   it), 3 Open bookdt, sign in, and tap "Got an invite link? Paste it" (the app's own button, on its
   first setup step). Then, smaller, "After you install, you can also come back and tap this link
   again", "Already have bookdt? Open it" (`bookdt://invite?code=CODE`) on an iPhone, and "Android
@@ -98,8 +98,8 @@ consent screen. Changing either forces a fresh verification cycle, so leave them
 
 Every page sends to PostHog project 739511 (`src/analytics/`). Every event carries `brand: bookdt`
 (one project holds several brands) and `env`, `production` only on bookdt.app itself, so local
-runs never count. Pageviews and page leaves, plus two events: `testflight_join_clicked` (`page`,
-`location`) on every Join the iPhone beta button, and `invite_page_viewed` (`invite_status`,
+runs never count. Pageviews and page leaves, plus two events: `app_store_clicked` (`page`,
+`location`) on every Get the app button, and `invite_page_viewed` (`invite_status`,
 `platform`). No session recording, no surveys, no person profiles.
 
 The invite code never reaches PostHog: `before_send` blanks the value after `code=` in every
