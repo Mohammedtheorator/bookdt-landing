@@ -50,11 +50,11 @@ loads, so the page is for people who don't have the app yet.
   and shows the inviter's handle only. A dead, reset or group code, a suspended inviter, and an
   unknown code all read "This link doesn't work anymore". If the database can't be reached, the page
   still works and says "A friend".
-- Three numbered steps at the top: 1 Copy your invite (Copy link), 2 Get the iPhone app, which
-  copies the link first, says "Link copied", then opens the App Store (a copy that fails still opens
-  it), 3 Open bookdt, sign in, and tap "Got an invite link? Paste it" (the app's own button, on its
-  first setup step). Then, smaller, "After you install, you can also come back and tap this link
-  again", "Already have bookdt? Open it" (`bookdt://invite?code=CODE`) on an iPhone, and "Android
+- Two numbered steps at the top: 1 Get the iPhone app, which copies the link first, says "Link
+  copied", then opens the App Store (if the copy fails, the page stays and shows the link to copy;
+  the next tap opens the App Store), 2 Open bookdt, sign in, and tap Paste (Apple's Paste button, on
+  the app's first setup step, so this page goes live only once that build is in the App Store).
+  Then "Already have bookdt? Open it" (`bookdt://invite?code=CODE`) on an iPhone, and "Android
   coming soon" with `support@bookdt.app` (first on Android).
 - The link preview (Messages, WhatsApp) is the same for every link, never the inviter's handle:
   `public/invite-card.png` (1200x630), made from `scripts/invite-card.html` by

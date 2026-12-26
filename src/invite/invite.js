@@ -64,15 +64,14 @@ const ANDROID = {
     href: `mailto:${SUPPORT_EMAIL}?subject=bookdt%20for%20Android`,
 };
 const APP = { label: 'Get the iPhone app', href: APP_STORE_URL };
-const COME_BACK = 'After you install, you can also come back and tap this link again.';
-// Step 3 names the app's own button (bookdt-app src/components/invite-paste.tsx),
+// Step 2 names the app's own button (bookdt-app src/app/(app)/onboarding/invite.tsx),
 // on the first setup step after sign-in.
-const PASTE_STEP = 'Open bookdt, sign in, and tap \u201cGot an invite link? Paste it\u201d';
-// One motion, top to bottom: copy the link, get the app, paste it there. The
-// Get button copies the link too (getApp), so step 1 is the backup.
+const PASTE_STEP = 'Open bookdt, sign in, and tap Paste';
+// One motion: the Get button copies the invite and opens the App Store, and the
+// app's first setup step pastes it. There is no Copy button unless that copy
+// fails (getApp).
 const STEPS = [
-    { action: 'copy', text: 'Copy your invite' },
-    { action: 'app', text: 'Get the iPhone app' },
+    { action: 'app', note: 'This copies your invite for you.' },
     { action: 'paste', text: PASTE_STEP },
 ];
 // How long "Link copied" shows before the App Store opens, and how long a copy
@@ -88,7 +87,7 @@ export function pageFor(result, platform, code) {
     if (result.status === 'checking') {
         return {
             kind: 'checking', handle: null, title: 'Checking your invite…', body: null,
-            app: null, comeBack: null, copy: null, steps: null, openApp: null, desktop: null, android: null, order: [],
+            app: null, copy: null, steps: null, openApp: null, desktop: null, android: null, order: [],
         };
     }
 
@@ -99,7 +98,6 @@ export function pageFor(result, platform, code) {
             title: "This link doesn't work anymore",
             body: 'Ask your friend to send you their link again. You can still get bookdt and find time with your friends.',
             app: APP,
-            comeBack: null,
             copy: null,
             steps: null,
             openApp: null,
@@ -116,12 +114,13 @@ export function pageFor(result, platform, code) {
         title: handle ? `@${handle} wants to make plans with you` : 'A friend wants to make plans with you',
         body: platform === 'android'
             ? "bookdt finds the times you're both free. It's on iPhone for now."
-            : "bookdt finds the times you're both free. Open this link in the app and you'll be friends right away.",
+            : "bookdt finds the times you're both free.",
         app: APP,
-        comeBack: COME_BACK,
+        // Shown only when the Get button couldn't copy the link itself.
         copy: {
+            help: "We couldn't copy your invite. Copy it here, then tap Get the iPhone app again.",
             label: 'Copy link',
-            done: 'Copied. Paste it when you sign up.',
+            done: 'Link copied',
             url: INVITE_URL + code,
         },
         steps: STEPS,
@@ -129,18 +128,24 @@ export function pageFor(result, platform, code) {
         desktop: platform === 'other' ? DESKTOP : null,
         android: ANDROID,
         order: platform === 'android'
-            ? ['android', 'steps', 'comeBack']
+            ? ['android', 'steps']
             : platform === 'other'
-                ? ['steps', 'comeBack', 'desktop', 'android']
-                : ['steps', 'comeBack', 'openApp', 'android'],
+                ? ['steps', 'desktop', 'android']
+                : ['steps', 'openApp', 'android'],
     };
 }
 
 // The Get button: copy the invite link inside the tap (iOS allows a
 // clipboard write only during one), say "Link copied", then open the App Store.
-// A copy that fails or never answers still opens the App Store, at once; the
-// Copy link step stays as the backup. Returns whether the link was copied.
-export async function getApp({ url, storeUrl, clipboard, navigate, onCopied, wait, copyTimeoutMs = COPY_TIMEOUT_MS }) {
+// The app can only be told who invited someone by that copy, so one that fails
+// or never answers keeps them here and shows the link to copy by hand
+// (onCopyFailed). The next tap (`tried`) opens the App Store whatever happens,
+// so nobody is ever stuck. Returns whether the link was copied.
+export async function getApp({ url, storeUrl, clipboard, navigate, onCopied, onCopyFailed, wait, tried = false, copyTimeoutMs = COPY_TIMEOUT_MS }) {
+    if (tried) {
+        navigate(storeUrl);
+        return false;
+    }
     let copied = false;
     if (clipboard && typeof clipboard.writeText === 'function') {
         let timer;
@@ -155,10 +160,12 @@ export async function getApp({ url, storeUrl, clipboard, navigate, onCopied, wai
             clearTimeout(timer);
         }
     }
-    if (copied) {
-        onCopied();
-        await wait(COPIED_MS);
+    if (!copied) {
+        onCopyFailed();
+        return false;
     }
+    onCopied();
+    await wait(COPIED_MS);
     navigate(storeUrl);
-    return copied;
+    return true;
 }
