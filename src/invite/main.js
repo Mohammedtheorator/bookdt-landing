@@ -26,30 +26,33 @@ function el(tag, attrs, ...children) {
     return node;
 }
 
-function copyBlock(copy) {
+// The link to copy by hand, for when the Get button couldn't copy it.
+function copyFallback(copy) {
+    const field = el('input', { class: 'link', type: 'text', readonly: '', value: copy.url, 'aria-label': 'Your invite link' });
     const note = el('p', { class: 'note', role: 'status', 'aria-live': 'polite' });
     const button = el('button', {
         type: 'button',
         class: 'button secondary',
         onclick: async () => {
+            // Selected either way, so it can be copied by hand too.
+            field.select();
             try {
                 await window.navigator.clipboard.writeText(copy.url);
                 note.textContent = copy.done;
             } catch {
-                // No clipboard (an old browser, or permission refused): show the
-                // link so it can be copied by hand.
-                note.replaceChildren(el('input', { class: 'link', type: 'text', readonly: '', value: copy.url, 'aria-label': 'Your invite link' }));
-                note.querySelector('input').select();
+                note.textContent = '';
             }
         },
     }, copy.label);
-    return [button, note];
+    return [el('p', { class: 'fallbacktext' }, copy.help), field, button, note];
 }
 
-// Get the iPhone app, as step 2: it copies the link first (getApp), then
+// Get the iPhone app, as step 1: it copies the link first (getApp), then
 // opens the App Store. The href stays, so the link works without the script.
-function appBlock(page) {
-    const note = el('p', { class: 'note', role: 'status', 'aria-live': 'polite' });
+function appBlock(page, step) {
+    const note = el('p', { class: 'note', role: 'status', 'aria-live': 'polite' }, step.note);
+    const fallback = el('div', { class: 'fallback', role: 'status', 'aria-live': 'polite' });
+    let tried = false;
     const link = el('a', {
         class: 'button primary',
         href: page.app.href,
@@ -61,19 +64,27 @@ function appBlock(page) {
                 storeUrl: page.app.href,
                 clipboard: window.navigator.clipboard,
                 navigate: (url) => window.location.assign(url),
-                onCopied: () => { note.textContent = 'Link copied'; },
+                onCopied: () => {
+                    note.textContent = 'Link copied';
+                    note.classList.add('strong');
+                },
+                onCopyFailed: () => {
+                    tried = true;
+                    note.remove();
+                    fallback.replaceChildren(...copyFallback(page.copy));
+                },
+                tried,
                 wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
             });
         },
     }, page.app.label);
-    return [link, note];
+    return [link, note, fallback];
 }
 
 function steps(page) {
     const body = (step) => {
         switch (step.action) {
-            case 'copy': return [el('p', { class: 'steptext' }, step.text), ...copyBlock(page.copy)];
-            case 'app': return appBlock(page);
+            case 'app': return appBlock(page, step);
             default: return [el('p', { class: 'steptext' }, step.text)];
         }
     };
@@ -91,12 +102,9 @@ function block(page, name) {
                     class: 'button primary',
                     href: page.app.href,
                     onclick: () => track(EVENTS.appStoreClicked, { page: 'invite', location: 'dead_link' }, { leaving: true }),
-                }, page.app.label),
-                page.comeBack && el('p', { class: 'lead' }, page.comeBack));
+                }, page.app.label));
         case 'steps':
             return page.steps && steps(page);
-        case 'comeBack':
-            return page.comeBack && el('p', { class: 'block small' }, page.comeBack);
         case 'openApp':
             return page.openApp && el('div', { class: 'block' },
                 el('a', { class: 'textlink', href: page.openApp.href }, page.openApp.label));
